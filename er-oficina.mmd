@@ -1,0 +1,112 @@
+%% diagrams/er-oficina.mmd
+%% Mermaid ER diagram for the auto repair shop domain
+erDiagram
+CLIENTE {
+  UUID id PK
+  string nome
+  string documento
+  string telefone
+  string email
+}
+
+VEICULO {
+  UUID id PK
+  UUID clienteId FK
+  string placa
+  string marca
+  string modelo
+  integer ano
+  string chassi
+}
+
+EQUIPE {
+  UUID id PK
+  string nome
+  string observacao
+}
+
+ESPECIALIDADE {
+  UUID id PK
+  string nome
+  string descricao
+}
+
+MECANICO {
+  UUID id PK
+  string codigo
+  string nome
+  string endereco
+  UUID especialidadeId FK
+}
+
+EQUIPE_MECANICO {
+  UUID equipeId PK,FK
+  UUID mecanicoId PK,FK
+  date dataEntrada
+  date dataSaida
+}
+
+ORDEM_SERVICO {
+  UUID id PK
+  string numero UNIQUE
+  UUID veiculoId FK
+  UUID clienteId FK
+  UUID equipeId FK
+  datetime dataEmissao
+  datetime dataPrevistaConclusao
+  datetime dataAutorizacao
+  string status
+  decimal valorMaoDeObra
+  decimal valorPecas
+  decimal valorDescontos
+  decimal valorTotal
+}
+
+SERVICO_REFERENCIA {
+  UUID id PK
+  string codigo
+  string descricao
+  string unidade
+  decimal precoReferencia
+}
+
+OS_SERVICO {
+  UUID id PK
+  UUID osId FK
+  UUID servicoReferenciaId FK
+  decimal quantidade
+  decimal valorUnitario
+  decimal valorTotal
+  boolean autorizado
+}
+
+PECA {
+  UUID id PK
+  string codigo
+  string descricao
+  decimal precoUnitario
+}
+
+OS_PECA {
+  UUID id PK
+  UUID osId FK
+  UUID pecaId FK
+  decimal quantidade
+  decimal valorUnitario
+  decimal valorTotal
+}
+
+CLIENTE ||--o{ VEICULO : possui
+CLIENTE ||--o{ ORDEM_SERVICO : abre
+VEICULO ||--o{ ORDEM_SERVICO : "é alvo de"
+
+EQUIPE ||--o{ ORDEM_SERVICO : "designada_para"
+EQUIPE ||--o{ EQUIPE_MECANICO : tem
+MECANICO ||--o{ EQUIPE_MECANICO : compoe
+MECANICO }o--|| ESPECIALIDADE : "tem"
+
+ORDEM_SERVICO ||--o{ OS_SERVICO : contem
+OS_SERVICO }o--|| SERVICO_REFERENCIA : "ref"
+
+ORDEM_SERVICO ||--o{ OS_PECA : contem
+OS_PECA }o--|| PECA : "ref"

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Diagramas — Oficina Mecânica (OS)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'default' });
+  </script>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 2rem; }
+    .diagram { border: 1px solid #ddd; border-radius: 12px; padding: 1rem; margin: 1rem 0; background: #fff; overflow-x: auto; }
+    h1, h2 { margin: 0.5rem 0; }
+    .hint { color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Oficina Mecânica — Esquema Conceitual</h1>
+  <p class="hint">Abra este arquivo no navegador. Você pode usar “Imprimir” → PDF para exportar imagens.</p>
+
+  <h2>ER — Domínio</h2>
+  <div class="diagram mermaid">
+erDiagram
+CLIENTE {
+  UUID id PK
+  string nome
+  string documento
+  string telefone
+  string email
+}
+
+VEICULO {
+  UUID id PK
+  UUID clienteId FK
+  string placa
+  string marca
+  string modelo
+  integer ano
+  string chassi
+}
+
+EQUIPE {
+  UUID id PK
+  string nome
+  string observacao
+}
+
+ESPECIALIDADE {
+  UUID id PK
+  string nome
+  string descricao
+}
+
+MECANICO {
+  UUID id PK
+  string codigo
+  string nome
+  string endereco
+  UUID especialidadeId FK
+}
+
+EQUIPE_MECANICO {
+  UUID equipeId PK,FK
+  UUID mecanicoId PK,FK
+  date dataEntrada
+  date dataSaida
+}
+
+ORDEM_SERVICO {
+  UUID id PK
+  string numero UNIQUE
+  UUID veiculoId FK
+  UUID clienteId FK
+  UUID equipeId FK
+  datetime dataEmissao
+  datetime dataPrevistaConclusao
+  datetime dataAutorizacao
+  string status
+  decimal valorMaoDeObra
+  decimal valorPecas
+  decimal valorDescontos
+  decimal valorTotal
+}
+
+SERVICO_REFERENCIA {
+  UUID id PK
+  string codigo
+  string descricao
+  string unidade
+  decimal precoReferencia
+}
+
+OS_SERVICO {
+  UUID id PK
+  UUID osId FK
+  UUID servicoReferenciaId FK
+  decimal quantidade
+  decimal valorUnitario
+  decimal valorTotal
+  boolean autorizado
+}
+
+PECA {
+  UUID id PK
+  string codigo
+  string descricao
+  decimal precoUnitario
+}
+
+OS_PECA {
+  UUID id PK
+  UUID osId FK
+  UUID pecaId FK
+  decimal quantidade
+  decimal valorUnitario
+  decimal valorTotal
+}
+
+CLIENTE ||--o{ VEICULO : possui
+CLIENTE ||--o{ ORDEM_SERVICO : abre
+VEICULO ||--o{ ORDEM_SERVICO : "é alvo de"
+
+EQUIPE ||--o{ ORDEM_SERVICO : "designada_para"
+EQUIPE ||--o{ EQUIPE_MECANICO : tem
+MECANICO ||--o{ EQUIPE_MECANICO : compoe
+MECANICO }o--|| ESPECIALIDADE : "tem"
+
+ORDEM_SERVICO ||--o{ OS_SERVICO : contem
+OS_SERVICO }o--|| SERVICO_REFERENCIA : "ref"
+
+ORDEM_SERVICO ||--o{ OS_PECA : contem
+OS_PECA }o--|| PECA : "ref"
+  </div>
+</body>
+</html>
